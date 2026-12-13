@@ -865,6 +865,35 @@ a {
   padding-right: 4px;
 }
 
+/* 搬遷公告：淡色底加左邊框，與下方須知區隔；文字靠左、清單有項目符號 */
+.notice-move {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.notice-move p + p,
+.notice-move p + ul {
+  margin-top: 6px;
+}
+
+.notice-move-title {
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.notice-move ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+
+.notice-move li + li {
+  margin-top: 4px;
+}
+
 .notice-body p strong {
   color: var(--gray-900);
 }
