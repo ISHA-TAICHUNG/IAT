@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261115a" />
+  <link rel="stylesheet" href="css/style.css?v=20261214a" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e293b" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -67,6 +67,15 @@
         <button class="fontsize-btn" onclick="cycleFontSize()" title="字體大小">A</button>
       </div>
       <div class="notice-body">
+        <div class="notice-move">
+          <p class="notice-move-title" data-i18n="notice.move.title">網站搬遷公告</p>
+          <p data-i18n="notice.move.intro">本練習網將於 2027 年 1 月 1 日搬到新網址。</p>
+          <ul>
+            <li data-i18n="notice.move.l1">屆時打開現在的網址會自動轉到新站，不用另外記網址。</li>
+            <li data-i18n="notice.move.l2">已加到手機主畫面的捷徑，屆時請刪除後重新加入。</li>
+            <li data-i18n="notice.move.l3">作答到一半的卷子不會帶到新站，請在 12 月 31 日前交卷。成績紀錄與收藏標記會自動帶過去。</li>
+          </ul>
+        </div>
         <p data-i18n="notice.p1">本網站題目僅供參考使用，內容可能因法規更新尚未修正，或題目本身仍有疏漏，請以最新法規為準。</p>
       </div>
       <button class="btn btn-primary btn-fullwidth" id="notice-confirm" onclick="closeNotice()" data-i18n="notice.btn">我已了解，開始練習</button>
@@ -177,11 +186,11 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/config.js?v=20261115a"></script>
-  <script src="js/i18n.js?v=20261115a"></script>
-  <script src="js/utils.js?v=20261115a"></script>
-  <script src="js/data-loader.js?v=20261115a"></script>
-  <script src="js/app.js?v=20261115a"></script>
+  <script src="js/config.js?v=20261214a"></script>
+  <script src="js/i18n.js?v=20261214a"></script>
+  <script src="js/utils.js?v=20261214a"></script>
+  <script src="js/data-loader.js?v=20261214a"></script>
+  <script src="js/app.js?v=20261214a"></script>
   <script>
     // PWA 提示：已安裝或已關閉就隱藏
     function closePwaGuide() {
