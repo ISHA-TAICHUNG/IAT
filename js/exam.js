@@ -214,15 +214,21 @@ function renderNav() {
         navEl.className = "q-nav";
         wrap.appendChild(navEl);
 
-        // toggle 按鈕（手機才顯示）
+        // toggle 按鈕（題號列收合時才顯示，條件見 style.css）
         const toggle = document.createElement("button");
         toggle.className = "q-nav-toggle";
         toggle.id = "q-nav-toggle";
         toggle.textContent = t('exam.nav.expand');
+        toggle.setAttribute("aria-controls", "q-nav");
+        toggle.setAttribute("aria-expanded", "false");
         toggle.onclick = () => {
             const expanded = navEl.classList.toggle("expanded");
+            toggle.setAttribute("aria-expanded", String(expanded));
             toggle.textContent = expanded ? t('exam.nav.collapse') : t('exam.nav.expand');
         };
+        // 收合動畫結束後高度才定，這時再捲到目前題號；只認題號列自己的動畫，否則鍵盤移到別的題號會被捲走
+        navEl.addEventListener("transitionend", e => { if (e.target === navEl) scrollNavToCurrent(); });
+        window.addEventListener("resize", scrollNavToCurrent);
         wrap.appendChild(toggle);
 
         const header = document.querySelector(".exam-header");
@@ -238,6 +244,14 @@ function renderNav() {
         if (isBookmarked(CAT_ID, q.id)) cls += " bookmarked";
         return `<button class="${cls}" onclick="goTo(${i})" title="${t('exam.q.prefix')}${i + 1}${t('exam.q.unit')}">${i + 1}</button>`;
     }).join("");
+    scrollNavToCurrent();
+}
+
+// 收合時只露出一列題號：捲到目前題號所在的那一列（展開時內容放得下，捲動位置自然是 0）
+function scrollNavToCurrent() {
+    const navEl = document.getElementById("q-nav");
+    const dot = navEl && navEl.children[current];
+    if (dot) navEl.scrollTop = dot.offsetTop - navEl.firstElementChild.offsetTop;
 }
 
 function goTo(idx) {

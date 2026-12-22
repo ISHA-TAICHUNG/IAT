@@ -20,6 +20,19 @@ var isCorr = function(q, chosen) {
 function formatAns(q, chosen) { return formatChoices(q, ansArrayOf(chosen)); }
 function formatCorrect(q) { return formatChoices(q, correctArrayOf(q)); }
 
+/** 錯題清單的題目圖片區塊（樣式沿用作答頁 .q-image） */
+function questionImage(images) {
+  var box = document.createElement('div');
+  box.className = 'q-image';
+  images.forEach(function(image) {
+    var img = document.createElement('img');
+    img.src = image.src;
+    img.alt = image.alt;
+    box.appendChild(img);
+  });
+  return box;
+}
+
 // ===== 計分 =====
 function hasExplanation(entry) {
   return !!entry && typeof entry.explanation === 'string' && entry.explanation.trim() !== '';
@@ -352,6 +365,7 @@ if (wrongList.length > 0) {
     qDiv.className = 'wi-q';
     qDiv.textContent = item.q.q;
     wi.appendChild(qDiv);
+    if (item.q.image) wi.appendChild(questionImage([{ src: item.q.image, alt: t('exam.image') }]));
 
     var metaDiv = document.createElement('div');
     metaDiv.className = 'wi-meta';
@@ -367,6 +381,11 @@ if (wrongList.length > 0) {
     correctSpan.textContent = t('result.correct.answer') + formatCorrect(item.q);
     metaDiv.appendChild(correctSpan);
     wi.appendChild(metaDiv);
+    // 圖片選項的文字只有代號，補上正確選項的圖
+    var correctImages = correctArrayOf(item.q).map(function(i) {
+      return { src: (item.q.optionImages || [])[i], alt: t('exam.option') + ' ' + LABELS[i] };
+    }).filter(function(image) { return !!image.src; });
+    if (correctImages.length) wi.appendChild(questionImage(correctImages));
 
     var fbBtn = document.createElement('button');
     fbBtn.className = 'btn btn-feedback';
