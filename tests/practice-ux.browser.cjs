@@ -195,9 +195,9 @@ async function main() {
     apiDelay = 1500;
     await page.goto(base);
     await page.locator('#notice-modal .fontsize-btn').click();
-    const normal = await page.locator('#notice-modal p').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const normal = await page.locator('#notice-modal p[data-i18n="notice.p1"]').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     await page.locator('#notice-modal .fontsize-btn').click();
-    const large = await page.locator('#notice-modal p').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const large = await page.locator('#notice-modal p[data-i18n="notice.p1"]').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     assert.ok(large > normal);
     await page.locator('#notice-confirm').click();
     await noOverflow(page, 'first-visit/font/320');
@@ -232,6 +232,62 @@ async function main() {
     await noOverflow(page, 'result/320');
     await context.close();
     results.push({ test: 'first-visit-loading-storage-denied-query-layout', status: 'PASS' });
+
+    // 題號列收合（學員反饋：平板、橫放手機的 80 個題號把題目擠出畫面）
+    const image = text => 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><title>' + text + '</title></svg>');
+    const many = Array.from({ length: 80 }, (_, i) => ({ id: i + 1, q: 'Navigation question ' + (i + 1),
+      options: ['One', 'Two'], answer: 0 }));
+    const nav = await browser.newContext({ viewport: { width: 768, height: 1024 }, serviceWorkers: 'block' });
+    await nav.route('https://**/*', route => route.abort());
+    const navPage = await nav.newPage();
+    navPage.on('pageerror', error => errors.push(error.message));
+    await navPage.goto(base + 'query.html');
+    await navPage.evaluate(value => sessionStorage.setItem('reviewQuestions', JSON.stringify(value)), many);
+    await navPage.goto(base + 'exam.html?cat=ui&mode=review');
+    await navPage.locator('.nav-dot').first().waitFor();
+    // 指定題號是否完整落在題號列的可視範圍內
+    const dotVisible = selector => navPage.evaluate(target => {
+      const row = document.querySelector('.q-nav').getBoundingClientRect();
+      const dot = (target ? document.querySelector(target) : document.activeElement).getBoundingClientRect();
+      return row.height < 60 && dot.top >= row.top - 1 && dot.bottom <= row.bottom + 1;
+    }, selector);
+    await navPage.evaluate(() => goTo(56));
+    assert.ok(await dotVisible('.nav-dot.active'), 'collapsed navigation should show the current question');
+    const navToggle = navPage.locator('.q-nav-toggle');
+    await navToggle.click();
+    assert.equal(await navToggle.getAttribute('aria-expanded'), 'true');
+    await navPage.waitForTimeout(400);
+    assert.ok(await navPage.evaluate(() => document.querySelector('.q-nav').getBoundingClientRect().height > 100));
+    await navToggle.click();
+    await navPage.waitForTimeout(400);
+    assert.ok(await dotVisible('.nav-dot.active'), 'current question should stay visible after collapsing');
+    await navPage.locator('.nav-dot').nth(4).focus();
+    await navPage.keyboard.press('Tab');
+    await navPage.waitForTimeout(400);
+    assert.ok(await dotVisible(null), 'keyboard focus should not be scrolled away');
+    await navPage.setViewportSize({ width: 1180, height: 820 });
+    assert.equal(await navToggle.isVisible(), false, 'desktop width keeps the full navigation');
+    await navPage.setViewportSize({ width: 820, height: 1180 });
+    await navPage.waitForTimeout(100);
+    assert.ok(await dotVisible('.nav-dot.active'), 'rotation should keep the current question visible');
+    await navPage.setViewportSize({ width: 812, height: 375 });
+    assert.equal(await navPage.locator('.q-nav-wrap').evaluate(el => getComputedStyle(el).position), 'static');
+
+    // 結果頁錯題清單要顯示題目圖片與正確選項的圖片
+    const pictured = [{ id: 1, q: 'Picture question', options: ['One', 'Two'], answer: 0, image: image('Q') },
+      { id: 2, q: 'Picture options', options: ['1', '2', '3'], answer: [0, 2], multi: true, type: 'multi',
+        optionImages: [image('A'), image('B'), image('C')] }];
+    await navPage.evaluate(value => sessionStorage.setItem('examResult', JSON.stringify(value)),
+      { ...snapshot('zh-TW'), questions: pictured, elapsed: 20,
+        answers: [{ chosen: 1, hinted: false }, { chosen: [1], hinted: false }] });
+    await navPage.goto(base + 'result.html');
+    await navPage.locator('.wrong-item').first().waitFor();
+    assert.deepEqual(await navPage.locator('.wrong-item').evaluateAll(items => items.map(item =>
+      [...item.querySelectorAll('.q-image img')].map(img => decodeURIComponent(img.src).match(/<title>(.)/)[1] + '|' + img.alt.slice(-1)))),
+    [['Q|' + (await navPage.evaluate(() => t('exam.image'))).slice(-1)], ['A|A', 'C|C']]);
+    await nav.close();
+    results.push({ test: 'collapsed-navigation-and-result-images', status: 'PASS' });
     }
 
     // 真正安裝舊 Service Worker，再更新其快取版本；不是只模擬 controllerchange。

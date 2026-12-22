@@ -1541,6 +1541,15 @@ a {
   line-height: 1.6;
 }
 
+/* 結果頁只供檢視，不提供點擊放大 */
+.wrong-item .q-image {
+  margin: 0 0 10px;
+  text-align: left;
+}
+.wrong-item .q-image img {
+  cursor: default;
+}
+
 .wrong-item .wi-meta {
   font-size: .82rem;
   display: flex;
@@ -1775,6 +1784,30 @@ a.wi-law-ref {
   font-size: .78rem;
 }
 
+/* 手機、平板（含橫放）：題號列預設收合成一列，避免 80 個題號把題目擠出畫面（學員反饋 2026-12-18） */
+@media (max-width: 1024px), (max-height: 600px), (pointer: coarse) {
+  .q-nav {
+    max-height: 44px;
+    overflow: hidden;
+    transition: max-height .25s ease;
+  }
+
+  .q-nav.expanded {
+    max-height: 600px;
+  }
+
+  .q-nav-toggle {
+    display: block;
+  }
+}
+
+/* 小螢幕不固定題號列：捲動後把畫面留給題目 */
+@media (max-width: 600px), (max-height: 600px) {
+  .q-nav-wrap {
+    position: static;
+  }
+}
+
 /* ===== RWD ===== */
 @media (max-width: 600px) {
   .site-header { padding: 0 12px; }
@@ -1883,17 +1916,7 @@ a.wi-law-ref {
 
   .q-nav {
     gap: 3px;
-    max-height: 30px;
-    overflow: hidden;
-    transition: max-height .25s ease;
-  }
-
-  .q-nav.expanded {
-    max-height: 600px;
-  }
-
-  .q-nav-toggle {
-    display: block;
+    max-height: 38px;
   }
 
   .nav-dot {
