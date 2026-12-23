@@ -63,3 +63,36 @@ test('HTTP 錯誤回應不寫入快取', async () => {
   assert.equal(await dispatch(handlers, URL_JSON), net);
   assert.equal(store.size, 0);
 });
+
+test('離線開啟帶查詢字串的作答頁，改用預快取的同一頁；線上照常走網路', async () => {
+  const handlers = new Map();
+  const page = { tag: 'exam-page' };
+  let online = false;
+  const request = { method: 'GET', mode: 'navigate', url: 'https://example.test/IAT/exam.html?cat=C&examMode=normal' };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+    self: { addEventListener: (name, h) => handlers.set(name, h) }, URL,
+    caches: { match: async (req, opts) => (opts && opts.ignoreSearch ? page : undefined) },
+    fetch: async () => { if (online) return { tag: 'net' }; throw new Error('offline'); },
+  });
+  const open = () => {
+    let responded;
+    handlers.get('fetch')({ request, respondWith: p => { responded = p; } });
+    return responded;
+  };
+  assert.equal(await open(), page);
+  online = true;
+  assert.equal((await open()).tag, 'net');
+});
+
+test('啟用新版只清本站的 exam- 快取，不動同網域其他專案的快取', async () => {
+  const handlers = new Map();
+  const deleted = [];
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+    self: { addEventListener: (name, h) => handlers.set(name, h), clients: { claim() {} } },
+    caches: { keys: async () => ['exam-v20200101a', 'other-site-v1'], delete: async k => { deleted.push(k); } },
+  });
+  let done;
+  handlers.get('activate')({ waitUntil: p => { done = p; } });
+  await done;
+  assert.deepEqual(deleted, ['exam-v20200101a']);
+});

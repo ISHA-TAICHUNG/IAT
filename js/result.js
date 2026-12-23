@@ -208,17 +208,22 @@ var passScore = getPassScore(catId);
 var pass = score >= passScore;
 
 // ===== 儲存歷史成績 =====
-saveExamHistory({
-  catId: catId,
-  catName: catName,
-  score: score,
-  correct: realCorrect,
-  total: questions.length,
-  wrong: wrong + hinted + skipped,
-  elapsed: elapsed || 0,
-  mode: examMode || "normal",
-  date: new Date().toISOString(),
-});
+// 重新整理或按上一頁回到成績頁時不重複記錄
+if (!data.historySaved) {
+  saveExamHistory({
+    catId: catId,
+    catName: catName,
+    score: score,
+    correct: realCorrect,
+    total: questions.length,
+    wrong: wrong + hinted + skipped,
+    elapsed: elapsed || 0,
+    mode: examMode || "normal",
+    date: new Date().toISOString(),
+  });
+  data.historySaved = true;
+  try { sessionStorage.setItem("examResult", JSON.stringify(data)); } catch (_) { /* 存不了就維持原行為 */ }
+}
 
 // ===== 用時顯示 =====
 var timeStr = elapsed ? formatTime(elapsed) : "";

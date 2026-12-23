@@ -65,9 +65,10 @@
   function validate(name, last2) {
     if (!name) { showError('請輸入姓名'); return false; }
     if (name.length < 2) { showError('姓名至少 2 個字元'); return false; }
-    if (name.length > 20) { showError('姓名不能超過 20 字元'); return false; }
-    if (!/^[\u4e00-\u9fa5a-zA-Z0-9\s]+$/.test(name)) {
-      showError('姓名只能包含中文、英文和數字');
+    if (name.length > 50) { showError('姓名不能超過 50 字元'); return false; }
+    // 姓名可能有罕用字（擴充區）、間隔號或越南文聲調字母，後端沒有字元限制
+    if (!/^[\p{L}\p{M}\p{N}\s.\-‧·・]+$/u.test(name)) {
+      showError('姓名含有無法辨識的符號，請確認後再試');
       return false;
     }
     if (!last2) { showError('請輸入身分證末 2 碼'); return false; }

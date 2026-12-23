@@ -111,13 +111,15 @@ function shuffleOptions(question) {
     }
     const opts = question.options;
     const origOptImages = question.optionImages ? question.optionImages.slice() : null;
-    const pinPatterns = ['以上皆是', '以上皆非', '以上皆對', '以上皆錯', '以上都是', '以上均是'];
+    // 開頭是「以上」接總括詞（以上皆可、以上均正確、以上都有可能…）才算綜合選項；
+    // 「10 公分以上」「30 人以上均應…」是一般選項，不固定
+    const pinPattern = /^\s*以上(皆|均|都|全)|以上(皆[是非對錯]|[都均]是)/;
 
     // 分離：需固定在尾端的選項 vs 參與亂序的選項
     const pinned = []; // { origIdx, opt }
     const normal = []; // { origIdx, opt }
     opts.forEach((opt, i) => {
-        if (pinPatterns.some(p => opt.includes(p))) {
+        if (pinPattern.test(opt)) {
             pinned.push({ origIdx: i, opt });
         } else {
             normal.push({ origIdx: i, opt });
@@ -175,8 +177,8 @@ function saveExamHistory(record) {
             try {
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 10)));
             } catch (__) {
-                // 終極失敗 → 整個歷史丟掉，至少保住新一筆
-                localStorage.setItem(HISTORY_KEY, JSON.stringify([record]));
+                // 終極失敗 → 整個歷史丟掉，至少保住新一筆；連這樣都存不了（儲存空間被停用）就不存，成績頁照常顯示
+                try { localStorage.setItem(HISTORY_KEY, JSON.stringify([record])); } catch (_) {}
             }
         }
     }
@@ -231,7 +233,9 @@ function calculateScore(catId, questions, answers) {
     const perQ = [];
     if (rules) {
         // 特殊規則：單選/複選分別配分
+        // 急速模式與錯題複習的題數、題型組合不是整卷，換算成滿分制，否則全對也不及格
         let total = 0;
+        let possible = 0;
         questions.forEach((q, i) => {
             const a = answers[i] || {};
             const correct = !a.hinted && isAnswerCorrect(q, a.chosen);
@@ -240,12 +244,15 @@ function calculateScore(catId, questions, answers) {
                 ? (rules.multi && rules.multi.scorePerQ) || 0
                 : (rules.single && rules.single.scorePerQ) || 0;
             perQ.push(scorePerQ);
+            possible += scorePerQ;
             if (correct) {
                 realCorrect++;
                 total += scorePerQ;
             }
         });
-        return { score: Math.round(total * 100) / 100, realCorrect, perQ };
+        const scale = possible > 0 ? CONFIG.FULL_SCORE / possible : 0;
+        return { score: Math.round(total * scale * 100) / 100, realCorrect,
+            perQ: perQ.map(points => points * scale) };
     }
     // 預設：均等配分
     const scorePerQ = CONFIG.FULL_SCORE / questions.length;
@@ -366,13 +373,15 @@ function showSiteUpdateNotice() {
     var isExamPage = /\/exam\.html$/.test(location.pathname);
     var message = document.createElement('p');
     message.setAttribute('data-i18n', isExamPage ? 'update.exam' : 'update.ready');
-    message.textContent = t(isExamPage ? 'update.exam' : 'update.ready');
+    // 兩個查詢頁沒有載入 i18n.js，用中文預設字
+    var text = function(key, fallback) { return typeof t === 'function' ? t(key) : fallback; };
+    message.textContent = isExamPage ? text('update.exam', '') : text('update.ready', '網站已有新版，請重新載入。');
     notice.appendChild(message);
     if (!isExamPage) {
         var button = document.createElement('button');
         button.className = 'btn btn-outline btn-sm';
         button.setAttribute('data-i18n', 'update.reload');
-        button.textContent = t('update.reload');
+        button.textContent = text('update.reload', '重新載入');
         button.onclick = function() { location.reload(); };
         notice.appendChild(button);
     }
@@ -425,7 +434,7 @@ function loadProgress() {
 }
 
 function clearProgress() {
-    localStorage.removeItem(SAVE_KEY);
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
 }
 
 // ===== 收藏/標記 =====

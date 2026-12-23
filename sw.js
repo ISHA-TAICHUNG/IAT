@@ -1,24 +1,24 @@
 // Service Worker — 離線快取策略
-const CACHE_NAME = "exam-v20261223b";
+const CACHE_NAME = "exam-v20261223c";
 const STATIC_ASSETS = [
     "./",
     "./index.html",
     "./exam.html",
     "./result.html",
     "./manifest.json",
-    "./css/style.css?v=20261223b",
-    "./js/config.js?v=20261223b",
-    "./js/i18n.js?v=20261223b",
-    "./js/utils.js?v=20261223b",
-    "./js/data-loader.js?v=20261223b",
-    "./js/app.js?v=20261223b",
-    "./js/exam.js?v=20261223b",
-    "./js/result.js?v=20261223b",
+    "./css/style.css?v=20261223c",
+    "./js/config.js?v=20261223c",
+    "./js/i18n.js?v=20261223c",
+    "./js/utils.js?v=20261223c",
+    "./js/data-loader.js?v=20261223c",
+    "./js/app.js?v=20261223c",
+    "./js/exam.js?v=20261223c",
+    "./js/result.js?v=20261223c",
     "./query.html",
-    "./css/query.css?v=20261223b",
-    "./js/query.js?v=20261223b",
+    "./css/query.css?v=20261223c",
+    "./js/query.js?v=20261223c",
     "./exam-query.html",
-    "./js/exam-query.js?v=20261223b",
+    "./js/exam-query.js?v=20261223c",
 ];
 
 // 安裝時避開 HTTP 舊快取，避免新 cache 收到引用舊版 CSS/JS 的 HTML。
@@ -31,11 +31,11 @@ self.addEventListener("install", (e) => {
     self.skipWaiting();
 });
 
-// 啟用：清理舊快取
+// 啟用：清理舊快取（只清本站的 exam- 快取，同網域還有其他專案頁面）
 self.addEventListener("activate", (e) => {
     e.waitUntil(
         caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            Promise.all(keys.filter((k) => k.startsWith('exam-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
         )
     );
     self.clients.claim();
@@ -89,6 +89,17 @@ self.addEventListener("fetch", (e) => {
         }).catch(function() {
             return caches.match(e.request).then(function(cached) { return cached || Response.error(); });
         }));
+        return;
+    }
+
+    // 帶查詢字串的頁面（exam.html?cat=…）對不上預快取：網路失敗時改用同一頁的預快取，離線才能續考
+    if (e.request.mode === 'navigate') {
+        e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).catch((error) =>
+            caches.match(e.request, { ignoreSearch: true }).then((page) => {
+                if (page) return page;
+                throw error;
+            })
+        )));
         return;
     }
 
