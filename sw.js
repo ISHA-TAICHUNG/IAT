@@ -1,24 +1,24 @@
 // Service Worker — 離線快取策略
-const CACHE_NAME = "exam-v20261222a";
+const CACHE_NAME = "exam-v20261223a";
 const STATIC_ASSETS = [
     "./",
     "./index.html",
     "./exam.html",
     "./result.html",
     "./manifest.json",
-    "./css/style.css?v=20261222a",
-    "./js/config.js?v=20261222a",
-    "./js/i18n.js?v=20261222a",
-    "./js/utils.js?v=20261222a",
-    "./js/data-loader.js?v=20261222a",
-    "./js/app.js?v=20261222a",
-    "./js/exam.js?v=20261222a",
-    "./js/result.js?v=20261222a",
+    "./css/style.css?v=20261223a",
+    "./js/config.js?v=20261223a",
+    "./js/i18n.js?v=20261223a",
+    "./js/utils.js?v=20261223a",
+    "./js/data-loader.js?v=20261223a",
+    "./js/app.js?v=20261223a",
+    "./js/exam.js?v=20261223a",
+    "./js/result.js?v=20261223a",
     "./query.html",
-    "./css/query.css?v=20261222a",
-    "./js/query.js?v=20261222a",
+    "./css/query.css?v=20261223a",
+    "./js/query.js?v=20261223a",
     "./exam-query.html",
-    "./js/exam-query.js?v=20261222a",
+    "./js/exam-query.js?v=20261223a",
 ];
 
 // 安裝時避開 HTTP 舊快取，避免新 cache 收到引用舊版 CSS/JS 的 HTML。

@@ -214,7 +214,7 @@ test('首頁存檔提示的已答數與 normal/mock 複選規則一致', () => {
 test('所有新控制項與提示均有中文及五種外語，不靠中文 fallback', () => {
   const { run, context, nodes } = browser();
   const keys = ['font.size', 'font.normal', 'font.large', 'font.xlarge', 'font.next',
-    'updates.title', 'exam.home', 'exam.multi', 'exam.submit.multi', 'exam.choices',
+    'updates.title', 'select.bank2027', 'exam.home', 'exam.multi', 'exam.submit.multi', 'exam.choices',
     'exam.image', 'exam.option', 'home.title', 'home.body', 'home.review.body',
     'home.cancel', 'home.save', 'home.save.error', 'update.ready', 'update.exam', 'update.reload'];
   for (const lang of languages) {
