@@ -109,7 +109,15 @@ function loadResult(questions, answers, { fetch, crypto = globalThis.crypto } = 
 // 與 tools/ai_explain 的 site_fp 同一公式
 const fpOf = q => nodeCrypto.createHash('sha256')
   .update(JSON.stringify([q.q, q.options, q.answer]), 'utf8').digest('hex').slice(0, 16);
-const settle = (ms = 40) => new Promise(resolve => setTimeout(resolve, ms));
+// 雜湊在執行緒池計算、完成時間不固定：等到沒有進行中的雜湊且 microtask 都跑完，不用固定毫秒數（CI 忙時會誤判失敗）
+let hashing = 0;
+const trackedCrypto = { subtle: { digest: (...args) => {
+  hashing++;
+  return nodeCrypto.webcrypto.subtle.digest(...args).finally(() => { hashing--; });
+} } };
+async function settle() {
+  for (let idle = 0; idle < 5; idle = hashing ? 0 : idle + 1) await new Promise(resolve => setImmediate(resolve));
+}
 
 const base = { id: 20, q: '有解析的題', options: ['甲', '乙', '丙', '丁'], answer: 3 };
 const withoutExplanation = { id: 2, q: '沒有解析的題', options: ['甲', '乙'], answer: 0 };
@@ -139,7 +147,7 @@ function fakeFetch(body, { ok = true, rejects = false, badJson = false } = {}) {
 
 async function render(questions, answers, file, fetchOpts) {
   const fetch = fakeFetch(file, fetchOpts);
-  const view = loadResult(questions, answers, { fetch });
+  const view = loadResult(questions, answers, { fetch, crypto: trackedCrypto });
   await settle();
   return { ...view, fetch };
 }
@@ -362,4 +370,12 @@ test('錯題複習用的題目不帶解析欄位，且解析不寫回題目物�
   for (const q of saved) {
     assert.ok(!('explanation' in q) && !('legalBasis' in q));
   }
+});
+
+test('重新整理成績頁不重複寫入歷史成績', () => {
+  const { context } = loadResult([base], [{ chosen: 3 }], { fetch: undefined });
+  const count = () => JSON.parse(context.localStorage.getItem('exam_history')).length;
+  assert.equal(count(), 1);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/result.js'), 'utf8'), context);
+  assert.equal(count(), 1);
 });

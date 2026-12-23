@@ -292,7 +292,7 @@ function renderQuestion() {
         </div>
         ${isMulti ? `<div class="multi-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:6px;padding:2px 10px;font-size:0.82rem;font-weight:600;margin-bottom:8px">${t('exam.multi')}</div>` : ''}
         <div class="q-text">${escapeHtml(q.q)}</div>
-        ${q.image ? `<div class="q-image"><img src="${q.image}" alt="${t('exam.image')}" loading="eager" onclick="openImageModal(this.src)"></div>` : ''}
+        ${q.image ? `<div class="q-image"><img src="${escapeHtml(q.image)}" alt="${t('exam.image')}" loading="eager" onclick="openImageModal(this.src)"></div>` : ''}
         <div class="options-list" id="options" role="group" aria-label="${t('exam.choices')}">
           ${q.options.map((opt, i) => {
         let cls = "";
@@ -308,7 +308,7 @@ function renderQuestion() {
               <button class="option-btn ${cls}${q.optionImages && q.optionImages[i] ? ' has-image' : ''}" onclick="selectOption(${i})" aria-pressed="${isSelected}" ${btnDisabled ? "disabled" : ""}>
                 <span class="option-label">${LABELS[i]}${isMulti ? (isSelected ? ' ✓' : '') : ''}</span>
                 ${q.optionImages && q.optionImages[i]
-                  ? `<img src="${q.optionImages[i]}" alt="${t('exam.option')} ${LABELS[i]}" class="option-image" loading="lazy">`
+                  ? `<img src="${escapeHtml(q.optionImages[i])}" alt="${t('exam.option')} ${LABELS[i]}" class="option-image" loading="lazy">`
                   : `<span>${escapeHtml(opt)}</span>`}
               </button>`;
     }).join("")}
@@ -357,6 +357,7 @@ function submitMulti() {
 // ===== 選擇選項 =====
 function selectOption(idx) {
     const q = questions[current];
+    if (idx >= q.options.length) return; // 數字鍵可能超過這題的選項數
     const ans = answers[current];
     const isMulti = !!q.multi || Array.isArray(q.answer);
 
@@ -434,6 +435,8 @@ function handleKey(e) {
     if (document.getElementById("feedback-modal")?.classList.contains("open")) return;
     if (document.getElementById("end-confirm-modal")?.classList.contains("open")) return;
     if (document.getElementById('home-confirm-modal')?.classList.contains('open')) return;
+    // Cmd／Ctrl＋數字是切換分頁、Alt＋方向鍵是上一頁，不能當成作答
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (["1", "2", "3", "4"].includes(e.key)) selectOption(Number(e.key) - 1);
     if (e.key === "ArrowRight" || e.key === "Enter") {
         // 複選題：
@@ -579,11 +582,23 @@ function finishExam() {
     const totalTime = modeConfig.time * 60;
     const elapsed = Math.max(0, totalTime - timerSeconds);
 
-    // 清除存檔
-    clearProgress();
-
-    const resultData = { catId: CAT_ID, catName, questions, answers, elapsed, examMode: EXAM_MODE };
-    sessionStorage.setItem("examResult", JSON.stringify(resultData));
+    // 先寫成績、成功才清存檔：空間不足時先清掉用不到的錯題複習資料再試，仍失敗也不會連作答都遺失
+    const resultJson = JSON.stringify({ catId: CAT_ID, catName, questions, answers, elapsed, examMode: EXAM_MODE });
+    try {
+        sessionStorage.setItem("examResult", resultJson);
+    } catch (_) {
+        try {
+            sessionStorage.removeItem("reviewQuestions");
+            sessionStorage.setItem("examResult", resultJson);
+        } catch (_) {
+            isFinishing = false; // 留在作答頁，可再按一次交卷
+            if (timerSeconds > 0) startTimer(); // 時間到的那次不重啟，按交卷即可再試
+            showToast(t('home.save.error'), 5000);
+            return;
+        }
+    }
+    // 錯題複習本身不存檔，不能清掉另一份還沒作答完的考卷
+    if (MODE !== "review") clearProgress();
 
     // 回報統計到 GAS（使用 sendBeacon 確保頁面跳轉前送出）
     try {

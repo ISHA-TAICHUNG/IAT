@@ -8,8 +8,8 @@
   <meta name="description" content="查詢即測即評技能檢定測驗日期、學科術科時間、考場" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261223b" />
-  <link rel="stylesheet" href="css/query.css?v=20261223b" />
+  <link rel="stylesheet" href="css/style.css?v=20261223c" />
+  <link rel="stylesheet" href="css/query.css?v=20261223c" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e293b" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -53,8 +53,8 @@
       </div>
       <form id="examQueryForm">
         <label class="query-label" for="eqName">姓名 <span style="color:var(--danger)">*</span></label>
-        <input type="text" id="eqName" class="query-input" placeholder="請輸入完整姓名，例如：王小明" required minlength="2" maxlength="20" autocomplete="name" />
-        <div class="query-help">請輸入 2-20 字元的完整中文姓名</div>
+        <input type="text" id="eqName" class="query-input" placeholder="請輸入完整姓名，例如：王小明" required minlength="2" maxlength="50" autocomplete="name" />
+        <div class="query-help">請輸入 2-50 字元的完整姓名</div>
 
         <label class="query-label" for="eqLast4" style="margin-top:12px">身分證末 4 碼 <span style="color:var(--danger)">*</span></label>
         <input type="text" id="eqLast4" class="query-input" placeholder="請輸入身分證最後 4 碼數字" required minlength="4" maxlength="4" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" />
@@ -87,7 +87,7 @@
         </div>
         <div class="contact-card">
           <h4><span class="mode-letter">B</span>上午學科 / 下午術科</h4>
-          <div class="addr" style="color:var(--gray-600)">上午 09:50 開始學科測驗</div>
+          <div class="addr" style="color:var(--gray-600)">上午 10:20 開始學科測驗（09:50 報到）</div>
           <div class="addr" style="font-size:0.82rem;margin-top:4px">學科結束後下午接續術科</div>
         </div>
         <div class="contact-card">
@@ -172,9 +172,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/config.js?v=20261223b"></script>
-  <script src="js/utils.js?v=20261223b"></script>
-  <script src="js/exam-query.js?v=20261223b"></script>
+  <script src="js/config.js?v=20261223c"></script>
+  <script src="js/utils.js?v=20261223c"></script>
+  <script src="js/exam-query.js?v=20261223c"></script>
 </body>
 
 </html>

@@ -175,7 +175,7 @@
 
   function validate(name, last4) {
     if (!name) { showError('請輸入姓名'); return false; }
-    if (name.length < 2 || name.length > 20) { showError('姓名長度應為 2-20 字元'); return false; }
+    if (name.length < 2 || name.length > 50) { showError('姓名長度應為 2-50 字元'); return false; }
     if (!last4) { showError('請輸入身分證末 4 碼'); return false; }
     if (!/^\d{4}$/.test(last4)) { showError('末 4 碼應為 4 位數字'); return false; }
     return true;
@@ -218,6 +218,8 @@
         renderResults(data);
         addHistory(name, last4);
         showToast('查詢成功，找到 ' + data.data.length + ' 筆');
+      } else if (data.error) {
+        renderError(data.error); // 限流或系統錯誤不能顯示成「查無資料」，考生會以為沒報到名
       } else {
         renderNoResult();
       }
@@ -420,7 +422,7 @@
       var tipDiv = document.createElement('div');
       tipDiv.className = 'tip-box tip-info';
       tipDiv.style.margin = '0 24px 24px';
-      tipDiv.textContent = '💡 建議測驗前 30 分鐘抵達龍井試場辦理報到（臺中市龍井區中社五街 12 號）。';
+      tipDiv.textContent = '💡 請依上方報到時間抵達龍井試場辦理報到（臺中市龍井區中社五街 12 號）。';
       card.appendChild(tipDiv);
 
       resultsDiv.appendChild(card);

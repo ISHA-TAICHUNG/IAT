@@ -8,8 +8,8 @@
   <meta name="description" content="查詢管理職類電腦化測驗日期、時間、座號及相關資訊" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261223b" />
-  <link rel="stylesheet" href="css/query.css?v=20261223b" />
+  <link rel="stylesheet" href="css/style.css?v=20261223c" />
+  <link rel="stylesheet" href="css/query.css?v=20261223c" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e293b" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -53,8 +53,8 @@
       </div>
       <form id="queryForm">
         <label class="query-label" for="qName">查詢姓名 <span style="color:var(--danger)">*</span></label>
-        <input type="text" id="qName" class="query-input" placeholder="請輸入完整姓名，例如：王小明" required minlength="2" maxlength="20" autocomplete="name" />
-        <div class="query-help">請輸入 2-20 字元的完整中文姓名</div>
+        <input type="text" id="qName" class="query-input" placeholder="請輸入完整姓名，例如：王小明" required minlength="2" maxlength="50" autocomplete="name" />
+        <div class="query-help">請輸入 2-50 字元的完整姓名</div>
         <label class="query-label" for="qLast2" style="margin-top:12px">身分證末 2 碼 <span style="color:var(--danger)">*</span></label>
         <input type="text" id="qLast2" class="query-input" placeholder="請輸入身分證最後 2 碼數字" required minlength="2" maxlength="2" autocomplete="off" inputmode="numeric" pattern="[0-9]{2}" />
         <div class="query-help">身分證字號最後 2 位數字（例：末 2 碼為 89）</div>
@@ -129,9 +129,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/config.js?v=20261223b"></script>
-  <script src="js/utils.js?v=20261223b"></script>
-  <script src="js/query.js?v=20261223b"></script>
+  <script src="js/config.js?v=20261223c"></script>
+  <script src="js/utils.js?v=20261223c"></script>
+  <script src="js/query.js?v=20261223c"></script>
 </body>
 
 </html>

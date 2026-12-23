@@ -398,3 +398,69 @@ test('PWA 首頁提供使用者主動重整，沒有自動 reload', () => {
   button.onclick();
   assert.equal(reloads, 1);
 });
+
+test('綜合選項（以上皆可、以上均正確…）固定在最後，數字開頭的「以上」照常洗牌', () => {
+  const { context } = browser();
+  for (const last of ['以上皆是', '以上皆可', '以上均正確', '以上都有可能', '以上皆需要']) {
+    for (let i = 0; i < 30; i++) {
+      const q = context.shuffleOptions({ options: ['甲', '乙', '丙', last], answer: 3 });
+      assert.equal(q.options[3], last);
+      assert.equal(q.answer, 3);
+    }
+  }
+  const positions = new Set();
+  for (let i = 0; i < 200; i++) {
+    positions.add(context.shuffleOptions({ options: ['30 人以上均應設置', '乙', '丙', '丁'], answer: 0 }).answer);
+  }
+  assert.ok(positions.size > 1, '一般選項不該被固定');
+});
+
+test('單複選分別配分的職類：整卷原分數不變，急速與複習換算成滿分 100', () => {
+  const { context } = browser();
+  context.CONFIG.FULL_SCORE = 100;
+  context.CONFIG.EXAM_RULES_BY_CAT = { M: { single: { count: 60, scorePerQ: 1 }, multi: { count: 20, scorePerQ: 2 } } };
+  const paper = (singles, multis) => Array.from({ length: singles + multis }, (_, i) =>
+    ({ id: i, q: '題', options: ['甲', '乙', '丙'], answer: i < singles ? 0 : [0, 1] }));
+  const score = (qs, wrong = 0) => context.calculateScore('M', qs, qs.map((q, i) =>
+    ({ chosen: i < wrong ? 2 : q.answer, hinted: false }))).score;
+  assert.equal(score(paper(60, 20)), 100);
+  assert.equal(score(paper(60, 20), 10), 90);
+  assert.equal(score(paper(18, 2)), 100);
+  assert.equal(score(paper(3, 0)), 100);
+  assert.equal(score(paper(18, 2), 11), 50);
+});
+
+test('Cmd／Ctrl／Alt 組合鍵與超出選項數的數字鍵不作答', () => {
+  const { context, run, ready } = browser();
+  ready();
+  run('current = 0; answers[0].chosen = null; var picked = []; selectOption = i => picked.push(i);');
+  const press = extra => context.handleKey({ key: '2', target: { tagName: 'BODY' }, ...extra });
+  press({ metaKey: true }); press({ ctrlKey: true }); press({ altKey: true });
+  assert.equal(run('picked.length'), 0);
+  press({});
+  assert.equal(run('picked.length'), 1);
+  const other = browser();
+  other.ready();
+  other.run('current = 0; answers[0].chosen = null;');
+  other.context.selectOption(3);
+  assert.equal(other.run('answers[0].chosen'), null);
+});
+
+test('交卷：成績寫入失敗時保留存檔；錯題複習交卷不清掉另一份未完成的考卷', () => {
+  const failed = browser();
+  failed.ready();
+  failed.values.set('exam_save', 'kept');
+  failed.context.sessionStorage.setItem = () => { throw new Error('Quota exceeded'); };
+  failed.context.sessionStorage.removeItem = () => {};
+  failed.context.finishExam();
+  assert.equal(failed.context.location.href, 'exam.html');
+  assert.equal(failed.run('isFinishing'), false);
+  assert.equal(failed.beacons.length, 0);
+  assert.equal(failed.values.get('exam_save'), 'kept');
+  const review = browser('exam', 'normal', true);
+  review.ready();
+  review.values.set('exam_save', 'kept');
+  review.context.finishExam();
+  assert.equal(review.values.get('exam_save'), 'kept');
+  assert.ok(review.sessionValues.has('examResult'));
+});
