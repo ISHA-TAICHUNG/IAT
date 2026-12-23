@@ -414,6 +414,15 @@ a {
   color: var(--gray-500);
 }
 
+.selector-header .bank-notice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  color: var(--gray-900);
+  font-size: .88rem;
+}
+
 .selector-header p strong {
   color: var(--primary);
 }

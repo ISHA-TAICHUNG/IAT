@@ -122,6 +122,15 @@ const I18N = {
     th: 'เลือกประเภทจากรายการ ระบบจะสุ่มเลือกคำถาม คะแนนเต็ม 100 ผ่าน 60',
     en: 'Select a category. Questions are randomly selected. Full score 100, passing score 60.',
   },
+  // 技檢官方題庫 2027-01-01 換版提醒；外語題庫只有堆高機與固定式起重機
+  'select.bank2027': {
+    'zh-TW': '堆高機、固定式／移動式起重機、第一種壓力容器、職業安全衛生管理員：2027 年起報名者考新版題庫，本站自 2027 年 1 月 1 日起只提供新版；2026 年底前報名者考舊版，請在 2026 年 12 月 31 日前練習。',
+    vi: 'Xe nâng, Cần trục cố định: người đăng ký thi từ năm 2027 sẽ thi theo bộ câu hỏi mới; từ ngày 1 tháng 1 năm 2027, trang này chỉ còn bộ câu hỏi mới. Người đăng ký thi đến hết năm 2026 vẫn thi theo bộ câu hỏi cũ, vui lòng luyện tập chậm nhất là ngày 31 tháng 12 năm 2026.',
+    id: 'Forklift, Crane tetap: pendaftar ujian mulai 2027 memakai bank soal baru; mulai 1 Januari 2027 situs ini hanya menyediakan bank soal baru. Pendaftar ujian sampai akhir 2026 tetap memakai bank soal lama; silakan berlatih paling lambat 31 Desember 2026.',
+    th: 'รถยก เครนชนิดอยู่กับที่: ผู้สมัครสอบตั้งแต่ปี 2027 ใช้ข้อสอบชุดใหม่ และตั้งแต่วันที่ 1 มกราคม 2027 เว็บไซต์นี้จะมีเฉพาะข้อสอบชุดใหม่ ผู้สมัครสอบภายในสิ้นปี 2026 ยังใช้ข้อสอบชุดเก่า กรุณาฝึกทำภายในวันที่ 31 ธันวาคม 2026',
+    en: 'Forklift, Fixed Crane: if you register for the exam in 2027 or later, your exam uses the new question bank. From January 1, 2027, this site has only the new question bank. If you register for the exam by the end of 2026, your exam uses the old one, so practice by December 31, 2026.',
+    fil: 'Forklift, Fixed Crane: kung magpaparehistro ka para sa pagsusulit mula 2027, bagong mga tanong ang gagamitin. Simula Enero 1, 2027, bagong mga tanong na lang ang nasa site na ito. Kung nagparehistro ka para sa pagsusulit hanggang katapusan ng 2026, lumang mga tanong pa rin ang gagamitin; mag-practice nang hindi lalampas sa Disyembre 31, 2026.',
+  },
   'select.placeholder': { 'zh-TW': '— 請選擇職類 —', vi: '— Vui lòng chọn —', id: '— Silakan pilih —', th: '— กรุณาเลือก —', en: '— Please select —' },
   'select.category': { 'zh-TW': '選擇職類', vi: 'Chọn loại hình', id: 'Pilih Jenis', th: 'เลือกประเภท', en: 'Select Category' },
   'select.mode': { 'zh-TW': '選擇模式', vi: 'Chọn chế độ', id: 'Pilih Mode', th: 'เลือกโหมด', en: 'Select Mode' },
